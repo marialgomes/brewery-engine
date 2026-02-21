@@ -1,0 +1,38 @@
+{
+  "table_name": "breweries",
+  "schema": [
+    { "name": "id", "type": "string", "description": "Sem Descricao" },
+    { "name": "name", "type": "string", "description": "Sem Descricao" },
+    { "name": "brewery_type", "type": "string", "description": "Sem Descricao" },
+    { "name": "address_1", "type": "string", "description": "Sem Descricao" },
+    { "name": "address_2", "type": "string", "description": "Sem Descricao" },
+    { "name": "address_3", "type": "string", "description": "Sem Descricao" },
+    { "name": "city", "type": "string", "description": "Sem Descricao" },
+    { "name": "state_province", "type": "string", "description": "Sem Descricao" },
+    { "name": "postal_code", "type": "string", "description": "Sem Descricao" },
+    { "name": "country", "type": "string", "description": "Sem Descricao" },
+    { "name": "longitude", "type": "double", "description": "Sem Descricao" },
+    { "name": "latitude", "type": "double", "description": "Sem Descricao" },
+    { "name": "phone", "type": "string", "description": "Sem Descricao" },
+    { "name": "website_url", "type": "string", "description": "Sem Descricao" },
+    { "name": "state", "type": "string", "description": "Sem Descricao" },
+    { "name": "street", "type": "string", "description": "Sem Descricao" }
+  ],
+  "silver": {
+    "source": "gcs",
+    "partition_columns": ["state"],
+    "null_fill": {},
+    "upper_columns": ["state"],
+    "title_columns": ["city"]
+  },
+  "gold": {
+    "source": "gcs",
+    "aggregations": [
+      { "name": "by_type_state", "group_by": ["brewery_type", "state"], "count_column": "count" },
+      { "name": "by_type_city", "group_by": ["brewery_type", "city", "state"], "count_column": "count" },
+      { "name": "by_state", "group_by": ["state"], "count_column": "total_breweries" },
+      { "name": "by_type", "group_by": ["brewery_type"], "count_column": "total_breweries" }
+    ],
+    "summary_metrics": ["state", "city", "brewery_type"]
+  }
+}
